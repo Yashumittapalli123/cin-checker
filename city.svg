@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 130">
+<defs><pattern id="a" width="9" height="12" patternUnits="userSpaceOnUse"><path stroke="#61acaa" stroke-width="3" d="M4 2v6"/></pattern></defs>
+<circle cx="195" cy="73" r="58" fill="#d8f2ea"/>
+<g stroke="#56999e" stroke-width="1.5" fill="#effaf9" stroke-linejoin="round">
+<path d="M10 118H335M42 118V83H90V118M55 83V73H82V83M253 118V65H289V118M260 65V56H280V65M272 56V40"/>
+<path fill="#bce8df" d="M82 118V43L125 25V118M125 25L143 42V118M182 118V29H230V118M190 29V19H222V29M206 19V6"/>
+<path fill="url(#a)" d="M90 115V49L117 38V115ZM190 36H222V115H190ZM263 73H281V113H263Z"/>
+<path d="M132 118V70H200V118M124 70L166 48L208 70ZM139 78H193M139 108H193M144 78V108M158 78V108M174 78V108M188 78V108M52 92H73M52 100H73"/>
+<path fill="#95d7bf" d="M36 115Q16 115 34 85Q54 114 36 115ZM304 115Q282 115 303 80Q325 115 304 115Z"/>
+<path d="M35 118V106M304 118V103M55 44l6 4 6-4M252 25l6 4 6-4"/>
+</g><circle cx="239" cy="89" r="31" fill="#007965" stroke="white" stroke-width="4"/><path d="M225 89l10 10 18-21" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
