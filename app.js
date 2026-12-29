@@ -8,17 +8,19 @@ input.onpaste=event=>{
  input.oninput()
 }
 let rows=[], filtered=[], page=0
-const size=50
+const size=25
 $("help").onclick=()=>document.querySelector("dialog").showModal()
 input.onscroll=()=> $("lines").scrollTop=input.scrollTop
 input.oninput=()=>{
- const count=input.value.split(/\r?\n/).length
+ const lines=input.value.split(/\r?\n/)
+ const count=lines.length
+ const filled=lines.filter(s=>s.trim()).length
  $("lines").textContent=Array.from({length:count},(_,i)=>i+1).join("\n")
  input.onscroll()
  $("clear").hidden=!input.value
  $("data").hidden=$("download").disabled=true
  $("empty").hidden=false
- $("hint").textContent="One CIN or LLPIN per line"
+ $("hint").textContent=filled ? filled+" identifier"+(filled===1?"":"s") : "One CIN or LLPIN per line"
  $("status").textContent=""
  rows=filtered=[]
 }
@@ -35,12 +37,19 @@ $("run").onclick=()=>{
    input.focus()
    return
  }
- const bad=rows.filter(r=>r.errors.length)
+ const bad=rows.filter(r=>statusOf(r)==="Invalid")
+ const warnings=rows.filter(r=>statusOf(r)==="Warning")
+ const valid=rows.filter(r=>statusOf(r)==="Valid")
+ const duplicates=rows.filter(r=>r.duplicateOf).length
  $("data").hidden=$("download").disabled=false
  $("empty").hidden=true
- $("status").textContent=rows.length+" checked, "+bad.length+" invalid."
+ $("status").textContent=rows.length+" checked, "+valid.length+" valid, "+warnings.length+" warnings, "+bad.length+" invalid."
+ $("summary").textContent=[
+   warnings.length?"Check unfamiliar codes against MCA records.":"",
+   duplicates?duplicates+" duplicate"+(duplicates===1?"":"s")+" included in totals.":""
+ ].filter(Boolean).join(" ")
  $("filters").replaceChildren()
- for(const [label,list] of [["All",rows],["Valid",rows.filter(r=>!r.errors.length)],["Invalid",bad]]){
+ for(const [label,list] of [["All",rows],["Valid",valid],["Warnings",warnings],["Invalid",bad]]){
    const btn=document.createElement("button")
    btn.textContent=label+" ("+list.length+")"
    btn.disabled=!list.length
@@ -78,14 +87,22 @@ function render(){
    if(r.errors.length){
      item.className="bad"
      add("b","× Invalid")
-     add("div",r.errors.join(" "))
+     add("div",[...r.errors,...r.warnings].join(" "))
    }else{
-     add("b","✓ Valid")
+     if(r.warnings.length) item.className="warn"
+     add("b",r.warnings.length?"! Warning":"✓ Valid")
      add("span",r.entity,"Entity")
      add("span",r.state,"State / UT")
      add("span",r.year,"Year")
      add("span",r.type,"Type")
      cell.append(document.createElement("br"),r.listing==="N/A"?"Listing N/A":r.listing)
+     if(r.warnings.length) add("div",r.warnings.join(" "))
+   }
+   if(r.duplicateOf){
+     const note=document.createElement("strong")
+     note.className="duplicate"
+     note.textContent="Duplicate of line "+r.duplicateOf
+     cell.append(note)
    }
    box.append(item)
  }
@@ -98,8 +115,8 @@ $("back").onclick=()=>{page--;render();showResults()}
 $("next").onclick=()=>{page++;render();showResults()}
 $("download").onclick=()=>{
  const quote=v=>'"'+String(v??"").replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"'
- const csv=["Line,Identifier,Format,Entity,Listing,State,Year,Type,Errors",...filtered.map(r=>
-   [r.line,r.id,r.errors.length?"Invalid":"Valid",r.entity,r.listing,r.state,r.year,r.type,r.errors.join(" ")].map(quote).join(",")
+ const csv=["Line,Identifier,Format,Entity,Listing,State,Year,Type,Errors,Warnings,Duplicate of line",...filtered.map(r=>
+   [r.line,r.id,statusOf(r),r.entity,r.listing,r.state,r.year,r.type,r.errors.join(" "),r.warnings.join(" "),r.duplicateOf].map(quote).join(",")
  )].join("\r\n")
  const a=document.createElement("a")
  a.href=URL.createObjectURL(new Blob(["\ufeff",csv],{type:"text/csv;charset=utf-8"}))

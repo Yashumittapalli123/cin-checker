@@ -19,7 +19,8 @@ const types = {
 function check(raw, line, now) {
  const id = raw.trim().replace(/[a-z]/g,c=>c.toUpperCase())
  const errors = []
- const row = {line,id,errors}
+ const warnings = []
+ const row = {line,id,errors,warnings}
  if (/\s/.test(id)) errors.push("Remove internal whitespace.")
  if (id.length <= 12 && (id.includes("-") || /^[A-Z]{3}/.test(id) || id.length===8 && !/^[LU]\d/.test(id))) {
    if (!/^[A-Z]{3}/.test(id)) errors.push("LLPIN must start with three letters A–Z.")
@@ -35,15 +36,29 @@ function check(raw, line, now) {
  const industry=id.slice(1,6), state=id.slice(6,8), year=id.slice(8,12), type=id.slice(12,15)
  if (!/^[LU]/.test(id)) errors.push("Position 1 must be L (listed) or U (unlisted).")
  if (!/^\d{5}$/.test(industry)) errors.push("Industry (2–6) must be five digits.")
- if (!states[state]) errors.push(`Unknown state code “${state}” (7–8).`)
+ if (!/^[A-Z]{2}$/.test(state)) errors.push("State (7–8) must be two letters.")
+ else if (!states[state]) warnings.push(`Unknown state code “${state}” (7–8).`)
  if (!/^\d{4}$/.test(year)||+year<1850||+year>now) errors.push(`Year (9–12) must be four digits from 1850 to ${now}.`)
- if (!types[type]) errors.push(`Unknown company type “${type}” (13–15).`)
+ if (!/^[A-Z]{3}$/.test(type)) errors.push("Company type (13–15) must be three letters.")
+ else if (!types[type]) warnings.push(`Unknown company type “${type}” (13–15).`)
  if (!/^\d{6}$/.test(id.slice(15))) errors.push("Registration (16–21) must be six digits.")
- if (!errors.length) Object.assign(row,{entity:"Company",listing:id[0]==="L"?"Listed":"Unlisted",state:states[state],year,type:types[type]})
+ if (!errors.length) Object.assign(row,{entity:"Company",listing:id[0]==="L"?"Listed":"Unlisted",state:states[state]??state,year,type:types[type]??type})
  return row
+}
+function statusOf(row) {
+ return row.errors.length ? "Invalid" : row.warnings.length ? "Warning" : "Valid"
 }
 function parseList(value) {
  const now = +new Intl.DateTimeFormat("en",{year:"numeric",timeZone:"Asia/Kolkata"}).format(new Date())
- return value.split(/\r\n?|\n/).flatMap((s,i)=>s.trim()?[check(s,i+1,now)]:[])
+ const firstSeen = new Map()
+ const rows = []
+ value.split(/\r\n?|\n/).forEach((s,i)=>{
+   if (!s.trim()) return
+   const row = check(s,i+1,now)
+   if(firstSeen.has(row.id)) row.duplicateOf=firstSeen.get(row.id)
+   else firstSeen.set(row.id,row.line)
+   rows.push(row)
+ })
+ return rows
 }
-if(typeof module!=="undefined") module.exports={check,parseList}
+if(typeof module!=="undefined") module.exports={check,parseList,statusOf}

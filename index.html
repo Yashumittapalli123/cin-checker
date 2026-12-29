@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CIN & LLPIN Checker | FileSure</title><link rel="stylesheet" href="style.css">
-<script defer src="checker.js"></script><script defer src="app.js"></script></head>
+<title>CIN & LLPIN Checker | FileSure</title><link rel="stylesheet" href="style.css?v=2">
+<script defer src="checker.js?v=2"></script><script defer src="app.js?v=2"></script></head>
 <body><header><div class="wrap bar"><strong><svg width="30" height="34" viewBox="0 0 30 34" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"><path d="M22 17V9L15 2H3V31H22V26M15 2V10H22"/><path stroke="#00a582" d="M9 19L15 25L29 11"/></svg>FileSure</strong>
 <button id="help">ⓘ &nbsp;Format guide</button></div></header>
 <main class="wrap">
@@ -13,7 +13,7 @@
 <div class="note"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="7" width="10" height="8" rx="2"/><path d="M5 7V4a3 3 0 016 0V7"/></svg>Processed on your device. Format only, no MCA lookup.</div>
 <section class="card results" tabindex="-1" id="results"><div class="bar"><h2>Results</h2><button id="download" disabled>↓ &nbsp;Export CSV</button></div>
 <div id="empty"><svg width="44" height="44" viewBox="0 0 44 44" stroke="#59848a" stroke-width="2" fill="none"><rect x="7" y="4" width="26" height="33" rx="4"/><path d="M13 12H27M13 18H22M13 24H17M33 33L41 41"/><circle cx="28" cy="28" r="8" fill="white"/></svg><b>No results yet</b>Enter identifiers above or try the sample data.</div>
-<div id="data" hidden><div id="filters"></div><div id="rows"></div><div class="bar" id="pager"><button id="back">← Previous</button><span id="page"></span><button id="next">Next →</button></div></div></section>
+<div id="data" hidden><div id="filters"></div><p id="summary"></p><div id="rows"></div><div class="bar" id="pager"><button id="back">← Previous</button><span id="page"></span><button id="next">Next →</button></div></div></section>
 <div role="status" id="status"></div></main>
 <dialog><form method="dialog"><button style="float:right">Close ×</button><h2>Format guide</h2>
 <h3>Company · CIN</h3><code>L 17110 MH 1973 PLC 019786</code>

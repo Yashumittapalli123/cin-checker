@@ -1,10 +1,16 @@
 # CIN & LLPIN checker
 
-Open index.html directly. No build, API keys, analytics or network calls. Run `node --test checker.test.js` with Node 22 or newer.
+[Open the live checker](https://yashumittapalli123.github.io/cin-checker/) or open index.html directly. The HTML, CSS and vanilla JavaScript run locally without a backend or dependencies. Run the 29 tests with `npm test` or `node --test checker.test.js` using Node 22 or newer.
 
 ## Design
 
-checker.js normalizes ASCII case and validates each nonblank line independently. app.js preserves order and source lines, renders 50 results per page and exports all rows in the selected filter. CSV fields are quoted and formula-like prefixes escaped. Editing clears stale results. Large pastes use setRangeText, which may affect native undo history. Memory grows with input size.
+checker.js normalizes ASCII case, trims outer whitespace and validates each nonblank line. Repeated identifiers point to the first source line and count separately. app.js preserves order, renders 25 results per page and exports all rows in the selected filter. CSV fields are quoted and formula-like prefixes escaped. Editing clears stale results. Large pastes use setRangeText, which may affect native undo history. Memory grows with input size.
+
+The four filters are All, Valid, Warnings and Invalid. Unknown two-letter state or three-letter company codes produce warnings and preserve the other fields. Malformed fields take priority and count as invalid. Valid means the format passed. Only MCA records can confirm registration.
+
+## Test examples
+
+Try sample data gives three valid rows, one warning and one invalid row. Add a copy of the first line to see a duplicate label. For the 10,000-line demo, expect 5,000 valid, 2,500 warnings and 2,500 invalid across 400 pages. CSV includes warnings and duplicate references.
 
 ## Rules and limitations
 

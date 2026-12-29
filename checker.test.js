@@ -1,9 +1,9 @@
 const {test}=require("node:test")
 const assert=require("node:assert/strict")
-const {check,parseList}=require("./checker")
+const {check,parseList,statusOf}=require("./checker")
 const cin="L17110MH1973PLC019786"
 test("example and normalization",()=>{
- assert.deepEqual(parseList("  "+cin.toLowerCase()+" ")[0],{id:cin,line:1,entity:"Company",year:"1973",listing:"Listed",state:"Maharashtra",type:"Public limited",errors:[]})
+ assert.deepEqual(parseList("  "+cin.toLowerCase()+" ")[0],{id:cin,line:1,entity:"Company",year:"1973",listing:"Listed",state:"Maharashtra",type:"Public limited",errors:[],warnings:[]})
 })
 test("line numbers and duplicates",()=>{
  const rows=parseList("\n aaa-1234\r\n\r\nAAA-1234")
@@ -13,7 +13,31 @@ test("line numbers and duplicates",()=>{
 })
 for(const id of ["AAA1234","AA1-1234","ABC-12345","ABC-12X4","AAA–1234","ABC-１２３４",cin+"0",cin.slice(1),"L17110MH2030PLC019786","A".repeat(50000)])
  test("reject "+id.slice(0,22),()=>assert.ok(check(id,1,2026).errors.length))
-test("all six errors",()=>assert.equal(check("X17A10ZZ0000XYZ01978Z",1,2026).errors.length,6))
+test("all six malformed fields",()=>assert.equal(check("X17A10Z10000X2Z01978Z",1,2026).errors.length,6))
+test("unknown state retains other fields",()=>{
+ const r=check("U72200XX2020PTC123456",1,2026)
+ assert.equal(statusOf(r),"Warning")
+ assert.equal(r.type,"Private limited")
+ assert.equal(r.year,"2020")
+})
+test("unknown type and multiple warnings",()=>{
+ const [a,b]=parseList("U72200TG2020XYZ123456\nU72200XX2020XYZ123456")
+ assert.equal(statusOf(a),"Warning")
+ assert.equal(a.state,"Telangana")
+ assert.equal(b.warnings.length,2)
+})
+test("format errors take priority over warnings",()=>{
+ const r=check("X17A10ZZ0000XYZ01978Z",1,2026)
+ assert.equal(statusOf(r),"Invalid")
+ assert.equal(r.errors.length,4)
+ assert.equal(r.warnings.length,2)
+})
+test("duplicates refer to the first original line across pages",()=>{
+ const rows=parseList("\n aaa-1234 \n"+"AAA-1234\n".repeat(26))
+ assert.equal(rows[0].duplicateOf,undefined)
+ assert.equal(rows[26].duplicateOf,2)
+ assert.equal(statusOf(rows[26]),"Valid")
+})
 for(const code of ["OPC","PTC","GOI","SGC","NPL","FTC","GAP","GAT","ULL","ULT","FLC"])
  test(code,()=>assert.equal(check("U12345TG2020"+code+"000001",1,2026).listing,"Unlisted"))
 test("large batch",()=>assert.equal(parseList("AAA-1234\n".repeat(10000)).length,10000))

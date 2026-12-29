@@ -1,0 +1,5 @@
+{
+  "name": "cin-checker",
+  "private": true,
+  "scripts": { "test": "node --test checker.test.js" }
+}
