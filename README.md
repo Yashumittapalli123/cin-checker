@@ -6,11 +6,20 @@
 
 checker.js normalizes ASCII case, trims outer whitespace and validates each nonblank line. Repeated identifiers point to the first source line and count separately. app.js preserves order, renders 25 results per page and exports all rows in the selected filter. CSV fields are quoted and formula-like prefixes escaped. Editing clears stale results. Large pastes use setRangeText, which may affect native undo history. Memory grows with input size.
 
-The four filters are All, Valid, Warnings and Invalid. Unknown two-letter state or three-letter company codes produce warnings and preserve the other fields. Malformed fields take priority and count as invalid. Valid means the format passed. Only MCA records can confirm registration.
+The default filters are All, Valid and Invalid. Unknown state and company type codes count as invalid under the local rules. Some historical codes may be missing. Only MCA records can confirm registration.
+
+## Demo and AI chat
+
+The [original chat export](ai-chats/Research%20CIN%20LLPIN%20Structure.md) discusses two ways to handle unknown codes. The default matches the video. To try the alternative, open **Format guide** and select **Review unknown codes separately**. A Warnings filter then groups otherwise well-formed identifiers with unfamiliar codes. Structural errors always count as invalid. Both modes use 25 rows per page and retain duplicate references.
 
 ## Test examples
 
-Try sample data gives three valid rows, one warning and one invalid row. Add a copy of the first line to see a duplicate label. For the 10,000-line demo, expect 5,000 valid, 2,500 warnings and 2,500 invalid across 400 pages. CSV includes warnings and duplicate references.
+| Input | Default | Separate warning review |
+| --- | --- | --- |
+| Try sample data | 3 valid, 2 invalid | 3 valid, 1 warning, 1 invalid |
+| 10,000-line demo | 5,000 valid, 5,000 invalid | 5,000 valid, 2,500 warnings, 2,500 invalid |
+
+Add a copy of the first line to see a duplicate label. CSV includes all pages of the active filter.
 
 ## Rules and limitations
 

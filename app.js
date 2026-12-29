@@ -31,7 +31,8 @@ $("sample").onclick=()=>{
  input.focus()
 }
 $("run").onclick=()=>{
- rows=parseList(input.value)
+ const reviewUnknown=$("reviewUnknown").checked
+ rows=parseList(input.value,{reviewUnknown})
  if(!rows.length){
    $("status").textContent=$("hint").textContent="Enter at least one CIN or LLPIN."
    input.focus()
@@ -49,7 +50,10 @@ $("run").onclick=()=>{
    duplicates?duplicates+" duplicate"+(duplicates===1?"":"s")+" included in totals.":""
  ].filter(Boolean).join(" ")
  $("filters").replaceChildren()
- for(const [label,list] of [["All",rows],["Valid",valid],["Warnings",warnings],["Invalid",bad]]){
+ const groups=[["All",rows],["Valid",valid]]
+ if(reviewUnknown) groups.push(["Warnings",warnings])
+ groups.push(["Invalid",bad])
+ for(const [label,list] of groups){
    const btn=document.createElement("button")
    btn.textContent=label+" ("+list.length+")"
    btn.disabled=!list.length
@@ -63,6 +67,9 @@ $("run").onclick=()=>{
  }
  $("filters").firstChild.click()
  showResults()
+}
+$("reviewUnknown").onchange=()=>{
+ if(rows.length) $("run").click()
 }
 function showResults(){
  $("results").focus({preventScroll:true})

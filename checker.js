@@ -48,13 +48,17 @@ function check(raw, line, now) {
 function statusOf(row) {
  return row.errors.length ? "Invalid" : row.warnings.length ? "Warning" : "Valid"
 }
-function parseList(value) {
+function parseList(value, {reviewUnknown=false}={}) {
  const now = +new Intl.DateTimeFormat("en",{year:"numeric",timeZone:"Asia/Kolkata"}).format(new Date())
  const firstSeen = new Map()
  const rows = []
  value.split(/\r\n?|\n/).forEach((s,i)=>{
    if (!s.trim()) return
    const row = check(s,i+1,now)
+   if(!reviewUnknown && row.warnings.length){
+     row.errors.push(...row.warnings)
+     row.warnings=[]
+   }
    if(firstSeen.has(row.id)) row.duplicateOf=firstSeen.get(row.id)
    else firstSeen.set(row.id,row.line)
    rows.push(row)

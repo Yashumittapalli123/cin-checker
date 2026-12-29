@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CIN & LLPIN Checker | FileSure</title><link rel="stylesheet" href="style.css?v=2">
-<script defer src="checker.js?v=2"></script><script defer src="app.js?v=2"></script></head>
+<title>CIN & LLPIN Checker | FileSure</title><link rel="stylesheet" href="style.css?v=3">
+<script defer src="checker.js?v=3"></script><script defer src="app.js?v=3"></script></head>
 <body><header><div class="wrap bar"><strong><svg width="30" height="34" viewBox="0 0 30 34" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"><path d="M22 17V9L15 2H3V31H22V26M15 2V10H22"/><path stroke="#00a582" d="M9 19L15 25L29 11"/></svg>FileSure</strong>
 <button id="help">ⓘ &nbsp;Format guide</button></div></header>
 <main class="wrap">
@@ -20,4 +20,6 @@
 <p>Read from left to right. L means listed and U means unlisted. The next five digits describe the industry. MH is Maharashtra and 1973 is the incorporation year. PLC means public limited. The last six digits are the registration number.</p>
 <h3>Limited liability partnership · LLPIN</h3><code>AAA-1234</code><p>Three letters, a hyphen and four digits. State and year aren't encoded. Listing doesn't apply.</p>
 <p>Lowercase and outer spaces are accepted. Blank lines are skipped. Duplicate entries stay in order.</p>
+<label for="reviewUnknown"><input type="checkbox" id="reviewUnknown" autocomplete="off"> Review unknown codes separately</label>
+<p>By default, unknown state and company type codes count as invalid. Turn this on to flag well-formed, unfamiliar codes as warnings. Older codes may be missing from the list.</p>
 <p>A valid format cannot confirm registration or current status. Check <a href="https://www.mca.gov.in/content/mca/global/en/mca/master-data/MDS.html">MCA master data</a> for official records.</p></form></dialog></body></html>

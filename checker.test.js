@@ -21,7 +21,11 @@ test("unknown state retains other fields",()=>{
  assert.equal(r.year,"2020")
 })
 test("unknown type and multiple warnings",()=>{
- const [a,b]=parseList("U72200TG2020XYZ123456\nU72200XX2020XYZ123456")
+ const batch="U72200TG2020XYZ123456\nU72200XX2020XYZ123456"
+ const strict=parseList(batch)
+ assert.deepEqual(strict.map(statusOf),["Invalid","Invalid"])
+ assert.equal(strict[1].errors.length,2)
+ const [a,b]=parseList(batch,{reviewUnknown:true})
  assert.equal(statusOf(a),"Warning")
  assert.equal(a.state,"Telangana")
  assert.equal(b.warnings.length,2)
